@@ -153,17 +153,31 @@ nav span{display:block;font-size:19px;margin-bottom:4px}
     <button onclick="saveDevelopment()">Lagre utviklingen min</button>
   </div>
 </section>
-<section id="development" class="page">
-  <h1>Utvikling</h1><p>Sett deg mål og følg fremgangen din.</p>
+
   <div class="panel">
     <h2>Nytt mål</h2>
     <label>Målet ditt</label><input id="goalName" placeholder="F.eks. bli bedre på distanseskudd">
     <label>Beskrivelse</label><textarea id="goalDescription" placeholder="Hva vil du jobbe med?"></textarea>
     <button onclick="addGoal()">Legg til mål</button>
   </div>
-  <h2>Målene mine</h2><div class="panel" id="goalList"></div>
-</section>
+ <h2>Målene mine</h2>
+<div class="panel" id="goalList"></div>
 
+<div class="panel">
+  <h2>🎯 Skuddanalyse</h2>
+
+  <label>Antall skuddforsøk</label>
+  <input id="shotAttempts" type="number" min="0" placeholder="F.eks. 20">
+
+  <label>Antall mål</label>
+  <input id="shotGoals" type="number" min="0" placeholder="F.eks. 12">
+
+  <button onclick="saveShotAnalysis()">Lagre skuddanalyse</button>
+
+  <h2>Treffprosent</h2>
+  <strong id="shotAccuracy">0 %</strong>
+</div>
+</section>
 <section id="body" class="page">
   <h1>Kropp og dagsform</h1>
   <p>Følg med på hvordan kroppen kjennes. Dette er en logg, ikke en medisinsk vurdering.</p>
@@ -244,6 +258,25 @@ strengths:document.getElementById('playerStrengths').value
  localStorage.setItem('backcourt-development',JSON.stringify(development));
  alert('Utviklingen er lagret!');
 }
+  function saveShotAnalysis(){
+ const attempts=Number(document.getElementById('shotAttempts').value);
+ const goals=Number(document.getElementById('shotGoals').value);
+
+ if(attempts<=0 || goals<0 || goals>attempts){
+  return alert('Kontroller antall skudd og mål.');
+ }
+
+ const accuracy=(goals/attempts*100).toFixed(1);
+
+ localStorage.setItem('backcourt-shots',JSON.stringify({
+  attempts:attempts,
+  goals:goals,
+  accuracy:accuracy
+ }));
+
+ document.getElementById('shotAccuracy').textContent=accuracy+' %';
+ alert('Skuddanalyse lagret!');
+}
    const savedProfile=JSON.parse(localStorage.getItem('backcourt-profile')||'{}');
 document.getElementById('playerName').value=savedProfile.name||'';
 document.getElementById('playerClub').value=savedProfile.club||'';
@@ -255,6 +288,10 @@ const savedDevelopment=JSON.parse(localStorage.getItem('backcourt-development')|
 document.getElementById('devGoal').value=savedDevelopment.goal||'';
 document.getElementById('devProgress').value=savedDevelopment.progress||'';
 document.getElementById('devFocus').value=savedDevelopment.focus||'';
+  const savedShots=JSON.parse(localStorage.getItem('backcourt-shots')||'{}');
+document.getElementById('shotAttempts').value=savedShots.attempts||'';
+document.getElementById('shotGoals').value=savedShots.goals||'';
+document.getElementById('shotAccuracy').textContent=(savedShots.accuracy||'0')+' %';
   function render(){
  const matches=data.matches,training=data.training;
  const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
