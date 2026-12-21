@@ -164,18 +164,24 @@ nav span{display:block;font-size:19px;margin-bottom:4px}
 <div class="panel" id="goalList"></div>
 
 <div class="panel">
-  <h2>🎯 Skuddanalyse</h2>
+ <h2>🎯 Skuddanalyse</h2>
 
-  <label>Antall skuddforsøk</label>
-  <input id="shotAttempts" type="number" min="0" placeholder="F.eks. 20">
+<label>Dato for skuddøkten</label>
+<input id="shotDate" type="date">
 
-  <label>Antall mål</label>
-  <input id="shotGoals" type="number" min="0" placeholder="F.eks. 12">
+<label>Antall skuddforsøk</label>
+<input id="shotAttempts" type="number" min="0" placeholder="F.eks. 20">
 
-  <button onclick="saveShotAnalysis()">Lagre skuddanalyse</button>
+<label>Antall mål</label>
+<input id="shotGoals" type="number" min="0" placeholder="F.eks. 12">
 
-  <h2>Treffprosent</h2>
-  <strong id="shotAccuracy">0 %</strong>
+<button onclick="saveShotAnalysis()">Lagre skuddanalyse</button>
+
+<h2>Treffprosent</h2>
+<strong id="shotAccuracy">0 %</strong>
+
+<h2>Skuddhistorikk</h2>
+<div id="shotHistory"></div>
 </div>
 </section>
 <section id="body" class="page">
@@ -259,23 +265,55 @@ strengths:document.getElementById('playerStrengths').value
  alert('Utviklingen er lagret!');
 }
   function saveShotAnalysis(){
+ const date=document.getElementById('shotDate').value;
  const attempts=Number(document.getElementById('shotAttempts').value);
  const goals=Number(document.getElementById('shotGoals').value);
 
- if(attempts<=0 || goals<0 || goals>attempts){
-  return alert('Kontroller antall skudd og mål.');
+ if(!date || attempts<=0 || goals<0 || goals>attempts){
+  return alert('Kontroller dato, antall skudd og mål.');
  }
 
  const accuracy=(goals/attempts*100).toFixed(1);
 
- localStorage.setItem('backcourt-shots',JSON.stringify({
+ const history=JSON.parse(localStorage.getItem('backcourt-shot-history')||'[]');
+
+ history.unshift({
+  date:date,
   attempts:attempts,
   goals:goals,
   accuracy:accuracy
- }));
+ });
+
+ localStorage.setItem('backcourt-shot-history',JSON.stringify(history));
 
  document.getElementById('shotAccuracy').textContent=accuracy+' %';
- alert('Skuddanalyse lagret!');
+
+ renderShotHistory();
+
+ document.getElementById('shotAttempts').value='';
+ document.getElementById('shotGoals').value='';
+
+ alert('Skuddøkten er lagret!');
+}
+
+function renderShotHistory(){
+ const history=JSON.parse(localStorage.getItem('backcourt-shot-history')||'[]');
+ const container=document.getElementById('shotHistory');
+
+ if(!container) return;
+
+ if(history.length===0){
+  container.innerHTML='Ingen skuddøkter registrert ennå.';
+  return;
+ }
+
+ container.innerHTML=history.map(s=>`
+  <div class="stat">
+   <strong>${s.date}</strong>
+   <div>${s.goals} mål av ${s.attempts} skudd</div>
+   <div>Treffprosent: ${s.accuracy} %</div>
+  </div>
+ `).join('');
 }
    const savedProfile=JSON.parse(localStorage.getItem('backcourt-profile')||'{}');
 document.getElementById('playerName').value=savedProfile.name||'';
@@ -292,6 +330,7 @@ document.getElementById('devFocus').value=savedDevelopment.focus||'';
 document.getElementById('shotAttempts').value=savedShots.attempts||'';
 document.getElementById('shotGoals').value=savedShots.goals||'';
 document.getElementById('shotAccuracy').textContent=(savedShots.accuracy||'0')+' %';
+ renderShotHistory();
   function render(){
  const matches=data.matches,training=data.training;
  const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
