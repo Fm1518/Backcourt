@@ -136,7 +136,23 @@ nav span{display:block;font-size:19px;margin-bottom:4px}
   <h2>Utviklingen din</h2>
   <div class="panel" id="statsInfo"><div class="empty">Registrer kamper og treninger for å bygge statistikk.</div></div>
 </section>
+<section id="development" class="page">
+  <h1>Min utvikling</h1>
+  <p>Følg utviklingen din som bakspiller.</p>
 
+  <div class="panel">
+    <h2>🎯 Mine utviklingsmål</h2>
+    <label>Hva vil jeg bli bedre på?</label>
+    <textarea id="devGoal" placeholder="F.eks. skuddpresisjon"></textarea>
+
+    <label>Hva har jeg blitt bedre på?</label>
+    <textarea id="devProgress" placeholder="Beskriv fremgangen din"></textarea>
+
+    <label>Hva skal jeg fokusere på neste måned?</label>
+    <textarea id="devFocus" placeholder="Mitt neste fokus"></textarea>
+    <button onclick="saveDevelopment()">Lagre utviklingen min</button>
+  </div>
+</section>
 <section id="development" class="page">
   <h1>Utvikling</h1><p>Sett deg mål og følg fremgangen din.</p>
   <div class="panel">
@@ -171,7 +187,7 @@ nav span{display:block;font-size:19px;margin-bottom:4px}
 <button data-page="matches" onclick="showPage('matches')"><span>🏆</span>Kamper</button>
 <button data-page="training" onclick="showPage('training')"><span>⚡</span>Trening</button>
 <button data-page="stats" onclick="showPage('stats')"><span>▥</span>Tall</button>
-<button data-page="development" onclick="showPage('development')"><span>🎯</span>Mål</button>
+<button data-page="development" onclick="showPage('development')"><span>📈</span>Utvikling</button>
 <button data-page="body" onclick="showPage('body')"><span>♥</span>Kropp</button>
 </nav>
 
@@ -219,6 +235,15 @@ strengths:document.getElementById('playerStrengths').value
  localStorage.setItem('backcourt-profile',JSON.stringify(profile));
  alert('Spillerprofil lagret!');
 }
+  function saveDevelopment(){
+ const development={
+  goal:document.getElementById('devGoal').value,
+  progress:document.getElementById('devProgress').value,
+  focus:document.getElementById('devFocus').value
+ };
+ localStorage.setItem('backcourt-development',JSON.stringify(development));
+ alert('Utviklingen er lagret!');
+}
    const savedProfile=JSON.parse(localStorage.getItem('backcourt-profile')||'{}');
 document.getElementById('playerName').value=savedProfile.name||'';
 document.getElementById('playerClub').value=savedProfile.club||'';
@@ -226,7 +251,11 @@ document.getElementById('playerPosition').value=savedProfile.position||'Midtback
 document.getElementById('playerNumber').value=savedProfile.number||'';
   document.getElementById('playerGoal').value=savedProfile.goal||'';
 document.getElementById('playerStrengths').value=savedProfile.strengths||'';
-function render(){
+const savedDevelopment=JSON.parse(localStorage.getItem('backcourt-development')||'{}');
+document.getElementById('devGoal').value=savedDevelopment.goal||'';
+document.getElementById('devProgress').value=savedDevelopment.progress||'';
+document.getElementById('devFocus').value=savedDevelopment.focus||'';
+  function render(){
  const matches=data.matches,training=data.training;
  const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
  document.getElementById('homeMatches').textContent=matches.length;
