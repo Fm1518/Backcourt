@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1425">
+<title>BACKCOURT</title>
+<style>
+:root{--bg:#0b1425;--panel:#142239;--panel2:#1b2c45;--orange:#ff762f;--white:#f4f6fa;--muted:#91a0b5;--line:#293b55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:25px 20px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}.logo span{color:var(--orange)}
+.small{color:var(--muted);font-size:12px}
+main{max-width:650px;margin:auto;padding:0 16px}
+h1{font-size:26px;margin:12px 0 5px}h2{font-size:18px;margin:24px 0 12px}
+p{color:var(--muted);line-height:1.5}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#1b304b,#142239);border-radius:20px;padding:22px;margin-top:10px;border:1px solid #31445f}
+.hero h1{font-size:29px;margin:8px 0}
+.orange{color:var(--orange)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+.stat strong{font-size:26px;display:block;margin-top:7px}
+button{border:0;border-radius:12px;padding:13px 16px;background:var(--orange);color:#111827;font-weight:800;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}
+button.danger{background:#532b31;color:#ffb9b9}
+input,select,textarea{width:100%;padding:13px;margin:6px 0 13px;border-radius:10px;border:1px solid var(--line);background:#0d192b;color:white;font-size:15px}
+label{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101d30;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:var(--muted);padding:8px 5px;font-size:11px;flex:1}
+nav button.active{color:var(--orange)}
+nav span{display:block;font-size:19px;margin-bottom:4px}
+.page{display:none}.page.active{display:block}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item strong{display:block;margin-bottom:5px}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
+.progress{height:8px;background:#263850;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--orange);width:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BACK<span>COURT</span></div>
+  <div class="small">PLAYER DEVELOPMENT</div>
+</header>
+
+<main>
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="small orange">YOUR HANDBALL JOURNEY</div>
+    <h1>Utvikle spillet ditt.</h1>
+    <p>Følg utviklingen din som bakspiller – én økt om gangen.</p>
+    <button onclick="showPage('training')">＋ Registrer trening</button>
+  </div>
+  <h2>Din oversikt</h2>
+  <div class="stats">
+    <div class="stat"><div class="small">Kamper</div><strong id="homeMatches">0</strong></div>
+    <div class="stat"><div class="small">Mål totalt</div><strong id="homeGoals">0</strong></div>
+    <div class="stat"><div class="small">Treningsøkter</div><strong id="homeTraining">0</strong></div>
+    <div class="stat"><div class="small">Assists</div><strong id="homeAssists">0</strong></div>
+  </div>
+  <h2>Siste aktivitet</h2>
+  <div class="panel" id="recent"><div class="empty">Aktiviteten din vises her når du registrerer noe.</div></div>
+  <h2>Dine fokusområder</h2>
+  <div class="panel">
+    <div class="item"><strong>🎯 Skudd</strong><span class="small">Presisjon og variasjon</span></div>
+    <div class="item"><strong>⚡ Finter og gjennombrudd</strong><span class="small">Timing og beslutninger</span></div>
+    <div class="item"><strong>🧠 Spilleforståelse</strong><span class="small">Les spillet og ta gode valg</span></div>
+  </div>
+</section>
+
+<section id="matches" class="page">
+  <h1>Kamper</h1><p>Registrer prestasjonene dine fra kamp.</p>
+  <div class="panel">
+    <h2>Ny kamp</h2>
+    <label>Motstander</label><input id="opponent" placeholder="F.eks. Haslum">
+    <label>Dato</label><input id="matchDate" type="date">
+    <label>Mål</label><input id="goals" type="number" min="0" value="0">
+    <label>Assists</label><input id="assists" type="number" min="0" value="0">
+    <label>Skuddforsøk</label><input id="shots" type="number" min="0" value="0">
+    <label>Notater fra kampen</label><textarea id="matchNotes" placeholder="Hva fungerte bra? Hva vil du forbedre?"></textarea>
+    <button onclick="addMatch()">Lagre kamp</button>
+  </div>
+  <h2>Kamphistorikk</h2><div class="panel" id="matchList"></div>
+</section>
+
+<section id="training" class="page">
+  <h1>Trening</h1><p>Hold oversikt over håndballøktene dine.</p>
+  <div class="panel">
+    <h2>Registrer økt</h2>
+    <label>Type trening</label>
+    <select id="trainingType"><option>Håndball</option><option>Skuddtrening</option><option>Teknikk</option><option>Styrke</option><option>Annet</option></select>
+    <label>Dato</label><input id="trainingDate" type="date">
+    <label>Varighet (minutter)</label><input id="duration" type="number" min="1" placeholder="90">
+    <label>Hvordan opplevdes økten?</label>
+    <select id="trainingFeeling"><option>Veldig bra</option><option>Bra</option><option>Helt greit</option><option>Utfordrende</option></select>
+    <label>Notater</label><textarea id="trainingNotes" placeholder="Hva jobbet du med? Hva lærte du?"></textarea>
+    <button onclick="addTraining()">Lagre økt</button>
+  </div>
+  <h2>Treningshistorikk</h2><div class="panel" id="trainingList"></div>
+</section>
+
+<section id="stats" class="page">
+  <h1>Statistikk</h1><p>Se tallene fra kampene og øktene dine.</p>
+  <div class="stats">
+    <div class="stat"><div class="small">Mål per kamp</div><strong id="avgGoals">0</strong></div>
+    <div class="stat"><div class="small">Skudd totalt</div><strong id="totalShots">0</strong></div>
+    <div class="stat"><div class="small">Treningstid</div><strong id="totalMinutes">0</strong></div>
+    <div class="stat"><div class="small">Assists totalt</div><strong id="totalAssists">0</strong></div>
+  </div>
+  <h2>Utviklingen din</h2>
+  <div class="panel" id="statsInfo"><div class="empty">Registrer kamper og treninger for å bygge statistikk.</div></div>
+</section>
+
+<section id="development" class="page">
+  <h1>Utvikling</h1><p>Sett deg mål og følg fremgangen din.</p>
+  <div class="panel">
+    <h2>Nytt mål</h2>
+    <label>Målet ditt</label><input id="goalName" placeholder="F.eks. bli bedre på distanseskudd">
+    <label>Beskrivelse</label><textarea id="goalDescription" placeholder="Hva vil du jobbe med?"></textarea>
+    <button onclick="addGoal()">Legg til mål</button>
+  </div>
+  <h2>Målene mine</h2><div class="panel" id="goalList"></div>
+</section>
+
+<section id="body" class="page">
+  <h1>Kropp og dagsform</h1>
+  <p>Følg med på hvordan kroppen kjennes. Dette er en logg, ikke en medisinsk vurdering.</p>
+  <div class="panel">
+    <h2>Dagens status</h2>
+    <label>Dato</label><input id="bodyDate" type="date">
+    <label>Dagsform</label>
+    <select id="condition"><option>Veldig bra</option><option>Bra</option><option>Normal</option><option>Sliten</option><option>Ikke bra</option></select>
+    <label>Kroppens status</label>
+    <select id="bodyStatus"><option>Ingen spesielle plager</option><option>Har ubehag eller smerter</option><option>Følger opp en skade</option><option>Usikker – trenger å følge med</option></select>
+    <label>Notater (valgfritt)</label><textarea id="bodyNotes" placeholder="Hvordan kjennes kroppen? Hva har du fått beskjed om av helsepersonell?"></textarea>
+    <button onclick="addBody()">Lagre status</button>
+  </div>
+  <h2>Tidligere registreringer</h2><div class="panel" id="bodyList"></div>
+  <p class="small">Ved skade eller vedvarende plager bør du følge rådene fra fysioterapeut eller lege og involvere en foresatt. Appen avgjør ikke når du kan spille igjen.</p>
+</section>
+</main>
+
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Hjem</button>
+<button data-page="matches" onclick="showPage('matches')"><span>🏆</span>Kamper</button>
+<button data-page="training" onclick="showPage('training')"><span>⚡</span>Trening</button>
+<button data-page="stats" onclick="showPage('stats')"><span>▥</span>Tall</button>
+<button data-page="development" onclick="showPage('development')"><span>🎯</span>Mål</button>
+<button data-page="body" onclick="showPage('body')"><span>♥</span>Kropp</button>
+</nav>
+
+<script>
+const KEY='backcourt-local-v1';
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||{matches:[],training:[],goals:[],body:[]}}
+catch(e){data={matches:[],training:[],goals:[],body:[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo(0,0);render();
+}
+function val(id){return document.getElementById(id).value}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addMatch(){
+ data.matches.unshift({opponent:val('opponent')||'Ukjent motstander',date:val('matchDate'),goals:+val('goals'),assists:+val('assists'),shots:+val('shots'),notes:val('matchNotes')});
+ save();['opponent','goals','assists','shots','matchNotes'].forEach(id=>document.getElementById(id).value=id==='goals'||id==='assists'||id==='shots'?0:'');
+}
+function addTraining(){
+ data.training.unshift({type:val('trainingType'),date:val('trainingDate'),duration:+val('duration'),feeling:val('trainingFeeling'),notes:val('trainingNotes')});
+ save();document.getElementById('duration').value='';document.getElementById('trainingNotes').value='';
+}
+function addGoal(){
+ if(!val('goalName').trim())return alert('Skriv inn et mål først.');
+ data.goals.unshift({name:val('goalName'),description:val('goalDescription'),done:false});
+ save();document.getElementById('goalName').value='';document.getElementById('goalDescription').value='';
+}
+function toggleGoal(i){data.goals[i].done=!data.goals[i].done;save()}
+function removeItem(type,i){if(confirm('Vil du slette denne registreringen?')){data[type].splice(i,1);save()}}
+function addBody(){
+ data.body.unshift({date:val('bodyDate'),condition:val('condition'),status:val('bodyStatus'),notes:val('bodyNotes')});
+ save();document.getElementById('bodyNotes').value='';
+}
+function render(){
+ const matches=data.matches,training=data.training;
+ const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
+ document.getElementById('homeMatches').textContent=matches.length;
+ document.getElementById('homeGoals').textContent=sum('goals');
+ document.getElementById('homeAssists').textContent=sum('assists');
+ document.getElementById('homeTraining').textContent=training.length;
+ document.getElementById('avgGoals').textContent=matches.length?(sum('goals')/matches.length).toFixed(1):'0';
+ document.getElementById('totalShots').textContent=sum('shots');
+ document.getElementById('totalAssists').textContent=sum('assists');
+ document.getElementById('totalMinutes').textContent=training.reduce((a,t)=>a+(+t.duration||0),0);
+ const recent=[...matches.map(m=>({label:'Kamp mot '+m.opponent,date:m.date})),...training.map(t=>({label:t.type+' – trening',date:t.date}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4);
+ document.getElementById('recent').innerHTML=recent.length?recent.map(x=>`<div class="item"><strong>${safe(x.label)}</strong><span class="small">${safe(x.date||'Ingen dato')}</span></div>`).join(''):'<div class="empty">Ingen aktivitet ennå.</div>';
+ document.getElementById('matchList').innerHTML=matches.length?matches.map((m,i)=>`<div class="item"><strong>${safe(m.opponent)}</strong><span class="small">${safe(m.date)} · ${m.goals} mål · ${m.assists} assists · ${m.shots} skudd</span><p>${safe(m.notes)}</p><button class="danger" onclick="removeItem('matches',${i})">Slett</button></div>`).join(''):'<div class="empty">Ingen kamper registrert.</div>';
+ document.getElementById('trainingList').innerHTML=training.length?training.map((t,i)=>`<div class="item"><strong>${safe(t.type)}</strong><span class="small">${safe(t.date)} · ${t.duration} min · ${safe(t.feeling)}</span><p>${safe(t.notes)}</p><button class="danger" onclick="removeItem('training',${i})">Slett</button></div>`).join(''):'<div class="empty">Ingen økter registrert.</div>';
+ document.getElementById('goalList').innerHTML=data.goals.length?data.goals.map((g,i)=>`<div class="item"><strong>${g.done?'✓ ':''}${safe(g.name)}</strong><p>${safe(g.description)}</p><div class="actions"><button class="secondary" onclick="toggleGoal(${i})">${g.done?'Angre':'Marker fullført'}</button><button class="danger" onclick="removeItem('goals',${i})">Slett</button></div></div>`).join(''):'<div class="empty">Legg til ditt første mål.</div>';
+ document.getElementById('bodyList').innerHTML=data.body.length?data.body.map((b,i)=>`<div class="item"><strong>${safe(b.date)} · ${safe(b.condition)}</strong><span class="small">${safe(b.status)}</span><p>${safe(b.notes)}</p><button class="danger" onclick="removeItem('body',${i})">Slett</button></div>`).join(''):'<div class="empty">Ingen registreringer ennå.</div>';
+ document.getElementById('statsInfo').innerHTML=matches.length||training.length?`Du har registrert ${matches.length} kamper og ${training.length} treningsøkter. Fortsett å registrere aktivitet for å følge utviklingen over tid.`:'<div class="empty">Registrer kamper og treninger for å bygge statistikk.</div>';
+}
+const today=new Date().toISOString().slice(0,10);
+['matchDate','trainingDate','bodyDate'].forEach(id=>document.getElementById(id).value=today);
+render();
+</script>
+</body>
+</html>
