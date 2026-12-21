@@ -50,6 +50,22 @@ nav span{display:block;font-size:19px;margin-bottom:4px}
 
 <main>
 <section id="home" class="page active">
+  <div class="panel">
+  <h2>👤 Spillerprofil</h2>
+  <label>Navn</label>
+  <input id="playerName" placeholder="Ditt navn">
+  <label>Klubb</label>
+  <input id="playerClub" placeholder="Klubben din">
+  <label>Posisjon</label>
+  <select id="playerPosition">
+    <option>Midtback</option>
+    <option>Venstreback</option>
+    <option>Høyreback</option>
+  </select>
+  <label>Draktnummer</label>
+  <input id="playerNumber" type="number" placeholder="Nummer">
+  <button onclick="saveProfile()">Lagre spillerprofil</button>
+</div>
   <div class="hero">
     <div class="small orange">YOUR HANDBALL JOURNEY</div>
     <h1>Utvikle spillet ditt.</h1>
@@ -186,6 +202,21 @@ function addBody(){
  data.body.unshift({date:val('bodyDate'),condition:val('condition'),status:val('bodyStatus'),notes:val('bodyNotes')});
  save();document.getElementById('bodyNotes').value='';
 }
+  function saveProfile(){
+ const profile={
+  name:document.getElementById('playerName').value,
+  club:document.getElementById('playerClub').value,
+  position:document.getElementById('playerPosition').value,
+  number:document.getElementById('playerNumber').value
+ };
+ localStorage.setItem('backcourt-profile',JSON.stringify(profile));
+ alert('Spillerprofil lagret!');
+}
+   const savedProfile=JSON.parse(localStorage.getItem('backcourt-profile')||'{}');
+document.getElementById('playerName').value=savedProfile.name||'';
+document.getElementById('playerClub').value=savedProfile.club||'';
+document.getElementById('playerPosition').value=savedProfile.position||'Midtback';
+document.getElementById('playerNumber').value=savedProfile.number||'';
 function render(){
  const matches=data.matches,training=data.training;
  const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
