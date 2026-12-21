@@ -316,6 +316,41 @@ function renderShotHistory(){
   </div>
  `).join('');
 }
+  function drawShotChart(){
+ const history=JSON.parse(localStorage.getItem('backcourt-shot-history')||'[]');
+ const canvas=document.getElementById('shotChart');
+
+ if(!canvas || history.length===0) return;
+
+ const ctx=canvas.getContext('2d');
+ const width=canvas.width=canvas.clientWidth;
+ const height=canvas.height;
+ const points=[...history].reverse();
+ const padding=35;
+ const step=(width-padding*2)/Math.max(points.length-1,1);
+
+ ctx.clearRect(0,0,width,height);
+ ctx.beginPath();
+ ctx.strokeStyle='#ff8a00';
+ ctx.lineWidth=3;
+
+ points.forEach((s,i)=>{
+  const x=padding+i*step;
+  const y=height-padding-(Number(s.accuracy)/100)*(height-padding*2);
+  if(i===0) ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ });
+
+ ctx.stroke();
+ points.forEach((s,i)=>{
+  const x=padding+i*step;
+  const y=height-padding-(Number(s.accuracy)/100)*(height-padding*2);
+  ctx.beginPath();
+  ctx.arc(x,y,5,0,Math.PI*2);
+  ctx.fillStyle='#ff8a00';
+  ctx.fill();
+ });
+}
    const savedProfile=JSON.parse(localStorage.getItem('backcourt-profile')||'{}');
 document.getElementById('playerName').value=savedProfile.name||'';
 document.getElementById('playerClub').value=savedProfile.club||'';
@@ -332,6 +367,7 @@ document.getElementById('shotAttempts').value=savedShots.attempts||'';
 document.getElementById('shotGoals').value=savedShots.goals||'';
 document.getElementById('shotAccuracy').textContent=(savedShots.accuracy||'0')+' %';
  renderShotHistory();
+  drawShotChart();
   function render(){
  const matches=data.matches,training=data.training;
  const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
