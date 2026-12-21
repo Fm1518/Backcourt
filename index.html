@@ -64,6 +64,11 @@ nav span{display:block;font-size:19px;margin-bottom:4px}
   </select>
   <label>Draktnummer</label>
   <input id="playerNumber" type="number" placeholder="Nummer">
+    <label>Hovedmål for sesongen</label>
+<textarea id="playerGoal" placeholder="Hva ønsker du å oppnå denne sesongen?"></textarea>
+
+<label>Mine personlige styrker</label>
+<textarea id="playerStrengths" placeholder="Hva er du spesielt god på som bakspiller?"></textarea>
   <button onclick="saveProfile()">Lagre spillerprofil</button>
 </div>
   <div class="hero">
@@ -207,7 +212,9 @@ function addBody(){
   name:document.getElementById('playerName').value,
   club:document.getElementById('playerClub').value,
   position:document.getElementById('playerPosition').value,
-  number:document.getElementById('playerNumber').value
+  number:document.getElementById('playerNumber').value,
+   goal:document.getElementById('playerGoal').value,
+strengths:document.getElementById('playerStrengths').value
  };
  localStorage.setItem('backcourt-profile',JSON.stringify(profile));
  alert('Spillerprofil lagret!');
@@ -217,6 +224,8 @@ document.getElementById('playerName').value=savedProfile.name||'';
 document.getElementById('playerClub').value=savedProfile.club||'';
 document.getElementById('playerPosition').value=savedProfile.position||'Midtback';
 document.getElementById('playerNumber').value=savedProfile.number||'';
+  document.getElementById('playerGoal').value=savedProfile.goal||'';
+document.getElementById('playerStrengths').value=savedProfile.strengths||'';
 function render(){
  const matches=data.matches,training=data.training;
  const sum=k=>matches.reduce((a,m)=>a+(+m[k]||0),0);
